@@ -1,8 +1,8 @@
-# Configurações de Assinatura de Release (Preencha no seu gradle.properties local)
+# Configurações de Assinatura de Release (preencha no local.properties, que não é versionado)
 RELEASE_STORE_FILE=
 RELEASE_STORE_PASSWORD=
 RELEASE_KEY_ALIAS=
 RELEASE_KEY_PASSWORD=
 
-# Google API Key (Preencha no seu gradle.properties local)
+# Google API Key (mantenha fora dos arquivos versionados)
 GOOGLE_API_KEY=

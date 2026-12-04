@@ -372,10 +372,20 @@ const baseByLocale: Record<string, object> = {
   id,
 };
 
+const remainingMonthTranslations: Record<string, { remainingMonth: string; remainingMonthHint: string; remainingUnavailable: string }> = {
+  'pt-BR': { remainingMonth: 'Falta pagar no mês', remainingMonthHint: 'Despesas em aberto e faturas, descontados os pagamentos de cada cartão.', remainingUnavailable: 'Indisponível' },
+  'en-US': { remainingMonth: 'Remaining this month', remainingMonthHint: 'Unpaid bills and card balances, less payments made on each card.', remainingUnavailable: 'Unavailable' },
+  es: { remainingMonth: 'Pendiente del mes', remainingMonthHint: 'Gastos pendientes y saldos de tarjetas, descontando sus pagos.', remainingUnavailable: 'No disponible' },
+  fr: { remainingMonth: 'Reste à payer ce mois-ci', remainingMonthHint: 'Dépenses impayées et soldes des cartes, déduction faite des paiements.', remainingUnavailable: 'Indisponible' },
+};
+
 export const resources = Object.fromEntries(
   Object.entries(baseByLocale).map(([locale, base]) => [
     locale,
-    { translation: deepMerge(base as Record<string, unknown>, (appContentByLocale[locale] || {}) as Record<string, unknown>) },
+    { translation: deepMerge(
+      deepMerge(base as Record<string, unknown>, (appContentByLocale[locale] || {}) as Record<string, unknown>),
+      { dashboard: remainingMonthTranslations[locale] || remainingMonthTranslations['en-US'] }
+    ) },
   ])
 ) as typeof baseByLocale extends Record<infer K, unknown> ? Record<K & string, { translation: object }> : never;
 
