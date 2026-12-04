@@ -1,0 +1,20 @@
+diff --git a/node_modules/@capacitor/status-bar/android/src/main/java/com/capacitorjs/plugins/statusbar/StatusBar.java b/node_modules/@capacitor/status-bar/android/src/main/java/com/capacitorjs/plugins/statusbar/StatusBar.java
+index 480f0d4..cffe040 100644
+--- a/node_modules/@capacitor/status-bar/android/src/main/java/com/capacitorjs/plugins/statusbar/StatusBar.java
++++ b/node_modules/@capacitor/status-bar/android/src/main/java/com/capacitorjs/plugins/statusbar/StatusBar.java
+@@ -195,4 +195,7 @@ public class StatusBar {
+     @SuppressWarnings("deprecation")
+     private int getStatusBarColorDeprecated() {
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
++            return Color.TRANSPARENT;
++        }
+         return activity.getWindow().getStatusBarColor();
+     }
+@@ -200,4 +203,6 @@ public class StatusBar {
+     @SuppressWarnings("deprecation")
+     private void setStatusBarColorDeprecated(int color) {
+-        activity.getWindow().setStatusBarColor(color);
++        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
++            activity.getWindow().setStatusBarColor(color);
++        }
+     }

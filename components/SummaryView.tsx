@@ -35,6 +35,7 @@ import ReactMarkdown from 'react-markdown';
 import AiAnalysisModal from './AiAnalysisModal';
 import { SaviIcon } from './Logo';
 import { filterDashboardTransactions, DashboardFilter } from '../utils/dashboardTransactions';
+import { remainingMonth } from '../utils/remainingMonth';
 
 interface SummaryViewProps {
   summary: SummaryData;
@@ -88,6 +89,21 @@ const SummaryView: React.FC<SummaryViewProps> = ({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
   const [isBalanceVisible, setIsBalanceVisible] = useState(true);
+  const [cardPayments, setCardPayments] = useState<CardTransaction[] | null>(null);
+  const [paymentsError, setPaymentsError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setCardPayments(null);
+    setPaymentsError(false);
+    billService.getPaymentCardBills(selectedMonth).then(payments => {
+      if (active) setCardPayments(payments);
+    }).catch(error => {
+      console.error('Error fetching card payments:', error);
+      if (active) setPaymentsError(true);
+    });
+    return () => { active = false; };
+  }, [selectedMonth, cardTransactions]);
   const [billSearch, setBillSearch] = useState('');
   const [billFilter, setBillFilter] = useState<DashboardFilter>('recent');
   const [isSavingsVisible, setIsSavingsVisible] = useState(false);
@@ -374,6 +390,14 @@ const SummaryView: React.FC<SummaryViewProps> = ({
                   <span>{isBalanceVisible ? `-${formatCurrency(summary.totalExpense)}` : currencyMask}</span>
                 </div>
               </div>
+            </div>
+            <div className="mt-4 text-sm text-slate-300">
+              <span>{t('dashboard.remainingMonth')}: </span>
+              <strong className="text-white">
+                {!isBalanceVisible ? currencyMask : paymentsError ? t('dashboard.remainingUnavailable') :
+                  cardPayments === null ? t('common.loading') : formatCurrency(remainingMonth(bills, cardTransactions, cardPayments))}
+              </strong>
+              <p className="text-xs text-slate-400 mt-1">{t('dashboard.remainingMonthHint')}</p>
             </div>
           </div>
 

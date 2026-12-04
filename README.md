@@ -10,6 +10,7 @@ This repository contains the web UI and Capacitor Android application shipped to
 - Monthly dashboard and recent activity views.
 - Fixed bill recurrence options and real purchase date display.
 - Dashboard search and filters for recurring, installment, and highest-value expenses in the selected month.
+- Monthly amount still due: unpaid bills plus each card's expenses less payments linked to that card, without offsetting one card's balance against another.
 - AI assistant chat, document import, and voice-based entry.
 - Google authentication and secure session refresh flow.
 - Stripe subscription checkout with web and native mobile support.
@@ -54,3 +55,4 @@ npm run build
 ## Android Release
 
 The Android project lives under `android/`. Release signing values are read from `android/local.properties`, and the application version is configured in `android/app/build.gradle`.
+The tracked `android/gradle.properties` enables optimized R8 resource shrinking; keep signing credentials and other secrets in untracked local configuration.
