@@ -9,6 +9,9 @@ This repository contains the web UI and Capacitor Android application shipped to
 - Bill, income, card, and recurring expense management.
 - Monthly dashboard and recent activity views.
 - Fixed bill recurrence options and real purchase date display.
+- Plan next year from the dashboard by generating active annual fixed bills early;
+  existing entries are kept, while missing (including individually deleted) months
+  are generated. Monthly-strategy bills remain on their normal schedule.
 - Dashboard search and filters for recurring, installment, and highest-value expenses in the selected month.
 - Monthly amount still due: unpaid bills plus each card's expenses less payments linked to that card, without offsetting one card's balance against another.
 - AI assistant chat, document import, and voice-based entry.
@@ -30,7 +33,7 @@ This repository contains the web UI and Capacitor Android application shipped to
 
 Prerequisites:
 
-- Node.js
+- Node.js 22 or later
 - npm
 - Android Studio and JDK 21 for native Android builds
 

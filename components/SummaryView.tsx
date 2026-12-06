@@ -52,6 +52,8 @@ interface SummaryViewProps {
   onCloseInsight?: () => void;
   profile: UserProfile | null;
   onNavigate?: (tab: string) => void;
+  onYearGenerated?: () => Promise<void>;
+  onPlanNextYear?: () => void;
 }
 
 const SummaryView: React.FC<SummaryViewProps> = ({ 
@@ -68,7 +70,9 @@ const SummaryView: React.FC<SummaryViewProps> = ({
   initialInsightOpen,
   onCloseInsight,
   profile,
-  onNavigate
+  onNavigate,
+  onYearGenerated,
+  onPlanNextYear
 }) => {
   const { t, i18n } = useTranslation();
   const [isModalOpen, setIsModalOpen] = useState(initialInsightOpen || false);
@@ -91,6 +95,39 @@ const SummaryView: React.FC<SummaryViewProps> = ({
   const [isBalanceVisible, setIsBalanceVisible] = useState(true);
   const [cardPayments, setCardPayments] = useState<CardTransaction[] | null>(null);
   const [paymentsError, setPaymentsError] = useState(false);
+  const [confirmYearGeneration, setConfirmYearGeneration] = useState(false);
+  const [generatingYear, setGeneratingYear] = useState(false);
+  const [yearMessage, setYearMessage] = useState<{ text: string; error: boolean } | null>(null);
+  const nextYear = new Date().getFullYear() + 1;
+  const canGenerateYear = !!onYearGenerated && Number(selectedMonth.slice(0, 4)) === nextYear;
+  const canPlanNextYear = !!onPlanNextYear && selectedMonth === `${nextYear - 1}-12`;
+
+  useEffect(() => {
+    setConfirmYearGeneration(false);
+    setYearMessage(null);
+  }, [selectedMonth]);
+
+  const handleGenerateYear = async () => {
+    if (!onYearGenerated || generatingYear) return;
+    setGeneratingYear(true);
+    setYearMessage(null);
+    try {
+      const result = await billService.generateNextYearFixedBills(nextYear);
+      setConfirmYearGeneration(false);
+      try {
+        await onYearGenerated();
+        setYearMessage({ text: t('advanceYear.success', { count: result.generatedCount, year: result.year }), error: false });
+      } catch (error) {
+        console.error('Error refreshing dashboard after yearly generation:', error);
+        setYearMessage({ text: t('advanceYear.refreshFailure'), error: true });
+      }
+    } catch (error) {
+      console.error('Error generating next year fixed bills:', error);
+      setYearMessage({ text: t('advanceYear.failure'), error: true });
+    } finally {
+      setGeneratingYear(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -184,7 +221,7 @@ const SummaryView: React.FC<SummaryViewProps> = ({
     };
 
     fetchHistory();
-  }, [selectedMonth, getLastSixMonths]);
+  }, [selectedMonth, getLastSixMonths, cardTransactions]);
 
   useEffect(() => {
     if (initialInsightOpen) {
@@ -308,6 +345,39 @@ const SummaryView: React.FC<SummaryViewProps> = ({
 
   return (
     <div className="space-y-6 animate-slide-up pb-10">
+      {canPlanNextYear && (
+        <section className="glass-card p-5 rounded-2xl border border-primary/30 space-y-3">
+          <h2 className="text-lg font-bold text-white">{t('advanceYear.title', { year: nextYear })}</h2>
+          <p className="text-sm text-slate-300">{t('advanceYear.description')}</p>
+          <button type="button" onClick={onPlanNextYear} className="px-4 py-2 rounded-xl bg-primary text-white font-semibold">
+            {t('advanceYear.viewJanuary', { year: nextYear })}
+          </button>
+        </section>
+      )}
+      {canGenerateYear && (
+        <section className="glass-card p-5 rounded-2xl border border-primary/30 space-y-3">
+          <h2 className="text-lg font-bold text-white">{t('advanceYear.title', { year: nextYear })}</h2>
+          <p className="text-sm text-slate-300">{t('advanceYear.description')}</p>
+          {confirmYearGeneration ? (
+            <div className="space-y-3">
+              <p className="text-sm text-slate-300">{t('advanceYear.confirm')}</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" disabled={generatingYear} onClick={handleGenerateYear} className="px-4 py-2 rounded-xl bg-primary text-white font-semibold disabled:opacity-50">
+                  {generatingYear ? t('common.loading') : t('advanceYear.confirmAction')}
+                </button>
+                <button type="button" disabled={generatingYear} onClick={() => setConfirmYearGeneration(false)} className="px-4 py-2 rounded-xl border border-slate-600 text-slate-200 disabled:opacity-50">
+                  {t('common.cancel')}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" disabled={generatingYear} onClick={() => setConfirmYearGeneration(true)} className="px-4 py-2 rounded-xl bg-primary text-white font-semibold disabled:opacity-50">
+              {t('advanceYear.action', { year: nextYear })}
+            </button>
+          )}
+          {yearMessage && <p role="status" className={`text-sm ${yearMessage.error ? 'text-rose-300' : 'text-emerald-300'}`}>{yearMessage.text}</p>}
+        </section>
+      )}
       {/* Upsell Banner for Free Users */}
       {(!profile?.plan || profile.plan.planId === 'FREE' || profile.plan.planDs === 'FREE') && !isBannerClosed && (
         <div className="bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 border border-primary/30 p-6 rounded-[2rem] flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden group">
