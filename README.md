@@ -33,7 +33,7 @@ This repository contains the web UI and Capacitor Android application shipped to
 
 Prerequisites:
 
-- Node.js
+- Node.js 22 or later
 - npm
 - Android Studio and JDK 21 for native Android builds
 
