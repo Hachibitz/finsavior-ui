@@ -231,6 +231,10 @@ export const billService = {
     return await api.get<FixedBill[]>('/bill/fixed');
   },
 
+  generateNextYearFixedBills: async (year: number): Promise<{ year: number; generatedCount: number }> => {
+    return await api.post<{ year: number; generatedCount: number }>(`/bill/fixed/generate-next-year?year=${year}`, {});
+  },
+
   updateFixedBill: async (id: number, payload: UpdateFixedBillPayload): Promise<FixedBill> => {
     return await api.put<FixedBill>(`/bill/fixed/${id}`, payload);
   },

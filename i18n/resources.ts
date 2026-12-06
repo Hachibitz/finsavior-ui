@@ -379,12 +379,60 @@ const remainingMonthTranslations: Record<string, { remainingMonth: string; remai
   fr: { remainingMonth: 'Reste à payer ce mois-ci', remainingMonthHint: 'Dépenses impayées et soldes des cartes, déduction faite des paiements.', remainingUnavailable: 'Indisponible' },
 };
 
+const advanceYearTranslations: Record<string, Record<string, string>> = {
+  'pt-BR': {
+    title: 'Planeje {{year}} com suas contas fixas',
+    description: 'Gere agora os lançamentos das contas fixas ativas com geração anual para o próximo ano.',
+    action: 'Antecipar contas de {{year}}',
+    viewJanuary: 'Planejar janeiro de {{year}}',
+    confirm: 'Serão criados lançamentos reais de janeiro a dezembro para todas as contas fixas anuais ativas, incluindo despesas, cartões e rendas. Contas mensais não serão incluídas. Meses existentes serão preservados; meses excluídos poderão ser recriados.',
+    confirmAction: 'Gerar lançamentos',
+    success: '{{count}} lançamento(s) criado(s) para {{year}}. Os existentes foram preservados.',
+    failure: 'Não foi possível gerar as contas do próximo ano. Tente novamente.',
+    refreshFailure: 'Lançamentos criados, mas não foi possível atualizar o resumo. Recarregue a página.',
+  },
+  'en-US': {
+    title: 'Plan {{year}} with your recurring bills',
+    description: 'Generate next year’s entries now for active recurring bills using annual generation.',
+    action: 'Generate {{year}} bills early',
+    viewJanuary: 'Plan January {{year}}',
+    confirm: 'Real entries from January through December will be created for all active annual recurring bills, including expenses, cards and income. Monthly bills are not included. Existing months are preserved; deleted months may be recreated.',
+    confirmAction: 'Generate entries',
+    success: '{{count}} entries created for {{year}}. Existing entries were preserved.',
+    failure: 'Could not generate next year’s bills. Please try again.',
+    refreshFailure: 'Entries were created, but the dashboard could not be refreshed. Reload the page.',
+  },
+  es: {
+    title: 'Planifica {{year}} con tus pagos recurrentes',
+    description: 'Genera ahora los registros del próximo año para los pagos activos de generación anual.',
+    action: 'Anticipar pagos de {{year}}',
+    viewJanuary: 'Planificar enero de {{year}}',
+    confirm: 'Se crearán registros reales de enero a diciembre para todos los pagos activos de generación anual, incluidos gastos, tarjetas e ingresos. No se incluyen pagos mensuales. Se conservarán los meses existentes; los eliminados pueden recrearse.',
+    confirmAction: 'Generar registros',
+    success: 'Se crearon {{count}} registros para {{year}}. Los existentes se conservaron.',
+    failure: 'No se pudieron generar los pagos del próximo año. Inténtalo de nuevo.',
+    refreshFailure: 'Se crearon los registros, pero no se pudo actualizar el panel. Recarga la página.',
+  },
+  fr: {
+    title: 'Planifiez {{year}} avec vos dépenses récurrentes',
+    description: 'Générez dès maintenant les écritures de l’année prochaine pour les dépenses actives à génération annuelle.',
+    action: 'Anticiper les écritures de {{year}}',
+    viewJanuary: 'Planifier janvier {{year}}',
+    confirm: 'Des écritures réelles de janvier à décembre seront créées pour toutes les dépenses actives à génération annuelle, y compris les cartes et les revenus. Les dépenses mensuelles sont exclues. Les mois existants sont conservés ; les mois supprimés peuvent être recréés.',
+    confirmAction: 'Générer les écritures',
+    success: '{{count}} écriture(s) créée(s) pour {{year}}. Les écritures existantes ont été conservées.',
+    failure: 'Impossible de générer les écritures de l’année prochaine. Réessayez.',
+    refreshFailure: 'Écritures créées, mais le tableau de bord n’a pas pu être actualisé. Rechargez la page.',
+  },
+};
+
 export const resources = Object.fromEntries(
   Object.entries(baseByLocale).map(([locale, base]) => [
     locale,
     { translation: deepMerge(
       deepMerge(base as Record<string, unknown>, (appContentByLocale[locale] || {}) as Record<string, unknown>),
-      { dashboard: remainingMonthTranslations[locale] || remainingMonthTranslations['en-US'] }
+      { dashboard: remainingMonthTranslations[locale] || remainingMonthTranslations['en-US'],
+        advanceYear: advanceYearTranslations[locale] || advanceYearTranslations['en-US'] }
     ) },
   ])
 ) as typeof baseByLocale extends Record<infer K, unknown> ? Record<K & string, { translation: object }> : never;

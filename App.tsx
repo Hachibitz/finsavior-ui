@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import Layout from './components/Layout';
 import DebitsView from './components/DebitsView';
@@ -104,6 +104,8 @@ const App: React.FC = () => {
   const pad = (n: number) => n.toString().padStart(2, '0');
   const now = new Date();
   const [selectedMonth, setSelectedMonth] = useState<string>(`${now.getFullYear()}-${pad(now.getMonth() + 1)}`);
+  const selectedMonthRef = useRef(selectedMonth);
+  selectedMonthRef.current = selectedMonth;
 
   const changeMonth = (delta: number) => {
     const [y, m] = selectedMonth.split('-').map(Number);
@@ -337,6 +339,20 @@ const App: React.FC = () => {
       setAssets(data);
     } catch (error) {
       console.error('Error fetching assets:', error);
+    }
+  };
+
+  const refreshAfterYearGeneration = async () => {
+    const month = selectedMonthRef.current;
+    const [newBills, newCards, newAssets] = await Promise.all([
+      billService.getBills(month),
+      billService.getCardBills(month),
+      billService.getAssetsBills(month),
+    ]);
+    if (selectedMonthRef.current === month) {
+      setBills(newBills);
+      setCardTransactions(newCards);
+      setAssets(newAssets);
     }
   };
 
@@ -778,6 +794,8 @@ const App: React.FC = () => {
             onCloseInsight={() => setInsightModalOpen(false)}
             profile={profile}
             onNavigate={(tab) => setActiveTab(tab)}
+            onYearGenerated={refreshAfterYearGeneration}
+            onPlanNextYear={() => setSelectedMonth(`${new Date().getFullYear() + 1}-01`)}
           />
         );
       case 'ai':
