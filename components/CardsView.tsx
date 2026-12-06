@@ -14,6 +14,7 @@ interface CardsViewProps {
   transactions: CardTransaction[];
   bills?: Bill[];
   cards: CreditCard[];
+  initialCardId?: string;
   categories: Category[];
   onAddCard: (card: Omit<CreditCard, 'id'>) => void;
   onEditCard: (card: CreditCard) => void;
@@ -34,7 +35,8 @@ interface CardsViewProps {
 const CardsView: React.FC<CardsViewProps> = ({ 
   transactions: initialTransactions, 
   bills = [],
-  cards, 
+  cards,
+  initialCardId,
   categories, 
   onAddCard, onEditCard, onDeleteCard,
   onAddTransaction, onEditTransaction, onDeleteTransaction,
@@ -43,7 +45,7 @@ const CardsView: React.FC<CardsViewProps> = ({
 }) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const [activeCardId, setActiveCardId] = useState<string>(cards[0]?.id || '');
+  const [selectedCardId, setActiveCardId] = useState<string>(initialCardId || '');
   const [localTransactions, setLocalTransactions] = useState<CardTransaction[]>([]);
   const [isLoadingTransactions, setIsLoadingTransactions] = useState(false);
   const [isAddCardOpen, setIsAddCardOpen] = useState(false);
@@ -70,11 +72,17 @@ const CardsView: React.FC<CardsViewProps> = ({
   const [newCardName, setNewCardName] = useState('');
   const [newCardColor, setNewCardColor] = useState('from-slate-800 to-slate-900');
 
-  const activeCard = cards.find(c => c.id === activeCardId) || cards[0];
+  const activeCard = cards.find(c => c.id === selectedCardId) || cards[0];
+  const activeCardId = activeCard?.id || '';
 
   useEffect(() => {
+    let active = true;
     const fetchCardExpenses = async () => {
-      if (!activeCardId) return;
+      if (!activeCardId) {
+        setLocalTransactions([]);
+        setIsLoadingTransactions(false);
+        return;
+      }
       setIsLoadingTransactions(true);
       try {
         const expenses = await billService.getCardExpenses(selectedMonth, activeCardId);
@@ -91,7 +99,7 @@ const CardsView: React.FC<CardsViewProps> = ({
           new Date(b.date).getTime() - new Date(a.date).getTime()
         );
 
-        setLocalTransactions(combined);
+        if (active) setLocalTransactions(combined);
       } catch (error) {
         console.error('Error fetching card expenses:', error);
         // Fallback to filtered initial transactions if API fails
@@ -99,13 +107,14 @@ const CardsView: React.FC<CardsViewProps> = ({
           t.cardId === activeCardId || 
           (!t.cardId && t.paymentType === activeCardId)
         );
-        setLocalTransactions(filtered);
+        if (active) setLocalTransactions(filtered);
       } finally {
-        setIsLoadingTransactions(false);
+        if (active) setIsLoadingTransactions(false);
       }
     };
 
     fetchCardExpenses();
+    return () => { active = false; };
   }, [activeCardId, selectedMonth, initialTransactions, bills]);
 
   const activeTransactions = localTransactions;

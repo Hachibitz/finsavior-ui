@@ -1,16 +1,21 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bill, Category } from '../types';
+import { Bill, CardTransaction, Category, CreditCard } from '../types';
 import { getCategoryIcon } from '../constants';
 import { formatCurrency, formatPurchaseDate } from '../i18n/localeFormat';
 import { translateApiError } from '../utils/apiError';
-import { Plus, CheckCircle2, Circle, Edit2, Trash2, Loader2, Repeat } from 'lucide-react';
+import { Plus, CheckCircle2, Circle, Edit2, Trash2, Loader2, Repeat, CreditCard as CardIcon, ChevronRight } from 'lucide-react';
 import ConfirmationModal from './ConfirmationModal';
 import ImportDocButton from './ImportDocButton';
 import { useToast } from '../contexts/ToastContext';
 
 interface DebitsViewProps {
   bills: Bill[];
+  cardTransactions: CardTransaction[];
+  cardTransactionsError: boolean;
+  onRetryCardTransactions: () => void;
+  cards: CreditCard[];
+  onOpenCard: (cardId?: string) => void;
   onAdd: () => void;
   onDelete: (id: string, deleteAll?: boolean) => void;
   onEdit: (bill: Bill) => Promise<Bill>;
@@ -22,7 +27,7 @@ interface DebitsViewProps {
   onOpenRecurring?: () => void;
 }
 
-const DebitsView: React.FC<DebitsViewProps> = ({ bills, onAdd, onDelete, onEdit, onEditClick, categories, onRefresh, onRefreshCoins, onNavigateToPlans, onOpenRecurring }) => {
+const DebitsView: React.FC<DebitsViewProps> = ({ bills, cardTransactions, cardTransactionsError, onRetryCardTransactions, cards, onOpenCard, onAdd, onDelete, onEdit, onEditClick, categories, onRefresh, onRefreshCoins, onNavigateToPlans, onOpenRecurring }) => {
   const { t } = useTranslation();
   const [billToDelete, setBillToDelete] = useState<Bill | null>(null);
   const [updatingBillId, setUpdatingBillId] = useState<string | null>(null);
@@ -179,6 +184,41 @@ const DebitsView: React.FC<DebitsViewProps> = ({ bills, onAdd, onDelete, onEdit,
           )
         })}
       </div>
+
+      {cardTransactionsError && (
+        <div role="alert" className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200">
+          {t('cardBillPreview.loadError')}{' '}
+          <button type="button" onClick={onRetryCardTransactions} className="font-semibold underline">{t('cardBillPreview.retry')}</button>
+        </div>
+      )}
+      {!cardTransactionsError && cardTransactions.length > 0 && (
+        <section className="space-y-3">
+          <div className="px-2">
+            <h2 className="text-lg font-bold text-white">{t('cardBillPreview.title')}</h2>
+            <p className="text-sm text-slate-400">{t('cardBillPreview.description')}</p>
+          </div>
+          {cardTransactions.map(transaction => {
+            const card = cards.find(item => item.id === transaction.cardId);
+            return (
+              <button
+                type="button"
+                key={transaction.id}
+                disabled={!card}
+                onClick={() => card && onOpenCard(card.id)}
+                className="w-full bg-surface border border-slate-700/50 enabled:hover:border-slate-500 p-4 rounded-2xl flex items-center gap-4 text-left transition-colors"
+              >
+                <span className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-300 flex items-center justify-center shrink-0"><CardIcon size={20} /></span>
+                <span className="flex-1 min-w-0">
+                  <span className="block font-semibold text-white truncate">{transaction.description}</span>
+                  <span className="block text-xs text-slate-400">{card?.name || t('cardBillPreview.unknownCard')}</span>
+                </span>
+                <span className="font-bold text-sm text-slate-200">{formatCurrency(transaction.amount)}</span>
+                {card && <ChevronRight className="text-slate-400 shrink-0" size={18} />}
+              </button>
+            );
+          })}
+        </section>
+      )}
 
       <ConfirmationModal 
         isOpen={!!billToDelete}

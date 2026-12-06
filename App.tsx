@@ -74,7 +74,9 @@ const App: React.FC = () => {
   // Data State
   const [bills, setBills] = useState<Bill[]>([]);
   const [cardTransactions, setCardTransactions] = useState<CardTransaction[]>([]);
+  const [cardTransactionsError, setCardTransactionsError] = useState(false);
   const [cards, setCards] = useState<CreditCard[]>([]);
+  const [selectedCardForNavigation, setSelectedCardForNavigation] = useState<string | undefined>();
   const [assets, setAssets] = useState<Asset[]>([]);
   const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -323,12 +325,17 @@ const App: React.FC = () => {
   };
 
   const fetchCardTransactions = async () => {
+    const month = selectedMonthRef.current;
     try {
-      const date = `${selectedMonth}-01`;
+      const date = `${month}-01`;
       const data = await billService.getCardBills(date);
-      setCardTransactions(data);
+      if (selectedMonthRef.current === month) {
+        setCardTransactions(data);
+        setCardTransactionsError(false);
+      }
     } catch (error) {
       console.error('Error fetching card transactions:', error);
+      if (selectedMonthRef.current === month) setCardTransactionsError(true);
     }
   };
 
@@ -352,6 +359,7 @@ const App: React.FC = () => {
     if (selectedMonthRef.current === month) {
       setBills(newBills);
       setCardTransactions(newCards);
+      setCardTransactionsError(false);
       setAssets(newAssets);
     }
   };
@@ -455,6 +463,7 @@ const App: React.FC = () => {
   useEffect(() => {
     if (!isLoggedIn) return;
 
+    let active = true;
     const loadData = async () => {
       setDataLoaded(false);
       try {
@@ -465,8 +474,15 @@ const App: React.FC = () => {
           categoryService.getCategories()
         ]);
         
+        if (!active) return;
         if (billsResult.status === 'fulfilled') setBills(billsResult.value);
-        if (cardResult.status === 'fulfilled') setCardTransactions(cardResult.value);
+        if (cardResult.status === 'fulfilled') {
+          setCardTransactions(cardResult.value);
+          setCardTransactionsError(false);
+        } else {
+          console.error('Error fetching card transactions:', cardResult.reason);
+          setCardTransactionsError(true);
+        }
         if (assetsResult.status === 'fulfilled') setAssets(assetsResult.value);
         if (categoriesResult.status === 'fulfilled' && categoriesResult.value.length > 0) {
           setCategories(categoriesResult.value);
@@ -474,10 +490,11 @@ const App: React.FC = () => {
       } catch (error) {
         console.error('Error loading data:', error);
       } finally {
-        setDataLoaded(true);
+        if (active) setDataLoaded(true);
       }
     };
     loadData();
+    return () => { active = false; };
   }, [isLoggedIn, selectedMonth]);
 
   // Handle automatic insight fetching/updating
@@ -731,6 +748,14 @@ const App: React.FC = () => {
         return (
             <DebitsView 
                 bills={filteredBills} 
+                cardTransactions={filteredCardTransactions}
+                cardTransactionsError={cardTransactionsError}
+                onRetryCardTransactions={fetchCardTransactions}
+                cards={cards}
+                onOpenCard={(cardId) => {
+                  setSelectedCardForNavigation(cardId);
+                  setActiveTab('cards');
+                }}
                 onAdd={() => { setFormForcedType('expense'); setIsFormOpen(true); }} 
                 onDelete={handleDeleteBill}
                 onEdit={handleEditBill}
@@ -748,6 +773,7 @@ const App: React.FC = () => {
                 transactions={filteredCardTransactions} 
                 bills={filteredBills}
                 cards={cards}
+                initialCardId={selectedCardForNavigation}
                 categories={categories} 
                 onAddCard={handleAddCard}
                 onEditCard={handleEditCard}

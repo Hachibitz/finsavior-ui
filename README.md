@@ -7,6 +7,8 @@ This repository contains the web UI and Capacitor Android application shipped to
 ## Main Features
 
 - Bill, income, card, and recurring expense management.
+- The debit view also lists the selected month's card expenses separately, with
+  links to their cards; these expenses are not included in the debit total.
 - Monthly dashboard and recent activity views.
 - Fixed bill recurrence options and real purchase date display.
 - Plan next year from the dashboard by generating active annual fixed bills early;

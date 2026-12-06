@@ -426,13 +426,45 @@ const advanceYearTranslations: Record<string, Record<string, string>> = {
   },
 };
 
+const cardBillPreviewTranslations: Record<string, Record<string, string>> = {
+  'pt-BR': {
+    title: 'Despesas nos cartões neste mês',
+    description: 'Estes lançamentos fazem parte das faturas e não estão incluídos no total de débitos acima. Toque para abrir o cartão.',
+    unknownCard: 'Cartão não identificado',
+    loadError: 'Não foi possível carregar as despesas dos cartões para este mês.',
+    retry: 'Tentar novamente',
+  },
+  'en-US': {
+    title: 'Card expenses this month',
+    description: 'These entries belong to card statements and are not included in the debit total above. Select one to open its card.',
+    unknownCard: 'Unknown card',
+    loadError: 'Could not load card expenses for this month.',
+    retry: 'Try again',
+  },
+  es: {
+    title: 'Gastos en tarjetas este mes',
+    description: 'Estos registros pertenecen a las tarjetas y no están incluidos en el total de débitos anterior. Selecciona uno para abrir su tarjeta.',
+    unknownCard: 'Tarjeta no identificada',
+    loadError: 'No se pudieron cargar los gastos de las tarjetas de este mes.',
+    retry: 'Intentar de nuevo',
+  },
+  fr: {
+    title: 'Dépenses par carte ce mois-ci',
+    description: 'Ces écritures figurent sur les relevés de carte et ne sont pas incluses dans le total des débits ci-dessus. Sélectionnez-en une pour ouvrir sa carte.',
+    unknownCard: 'Carte non identifiée',
+    loadError: 'Impossible de charger les dépenses par carte pour ce mois.',
+    retry: 'Réessayer',
+  },
+};
+
 export const resources = Object.fromEntries(
   Object.entries(baseByLocale).map(([locale, base]) => [
     locale,
     { translation: deepMerge(
       deepMerge(base as Record<string, unknown>, (appContentByLocale[locale] || {}) as Record<string, unknown>),
       { dashboard: remainingMonthTranslations[locale] || remainingMonthTranslations['en-US'],
-        advanceYear: advanceYearTranslations[locale] || advanceYearTranslations['en-US'] }
+        advanceYear: advanceYearTranslations[locale] || advanceYearTranslations['en-US'],
+        cardBillPreview: cardBillPreviewTranslations[locale] || cardBillPreviewTranslations['en-US'] }
     ) },
   ])
 ) as typeof baseByLocale extends Record<infer K, unknown> ? Record<K & string, { translation: object }> : never;
